@@ -43,6 +43,12 @@ Studbook QC + pedigree-genetics tools for zoo breeding programmes
    existing style)
 3. `build_installer.bat` — three PyInstaller builds + Inno Setup →
    `installer_output/HTToolkit-X.Y.Z-setup.exe` + `dist_merged/`
+4. Optional MSI: `python tools/make_msi.py` — walks
+   `dist_merged/HTToolkit`, emits `installer_output/ht_toolkit.wxs`,
+   runs `wix build` → `HTToolkit-X.Y.Z.msi`. Needs WiX
+   (`dotnet tool install --global wix`; `wix eula accept wix7` once).
+   Per-user install into LocalAppData, Start-menu shortcuts for all
+   three apps, stable UpgradeCode for MajorUpgrade.
 
 ## Tests
 

@@ -77,12 +77,15 @@ planning maths, and the guide/tour wiring.
 ```bash
 pip install -r requirements-dev.txt
 python set_version.py X.Y.Z       # stamps VERSION + build_info.py
-build_installer.bat                # PyInstaller ×3 + Inno Setup
+build_installer.bat                # PyInstaller ×3 + Inno Setup → .exe
+python tools/make_msi.py           # WiX → .msi (optional)
 ```
 
-Output lands in `installer_output/`. Requires Inno Setup 6 on PATH
-(`ISCC.exe`). See `AGENTS.md` for the full release procedure —
-ordering matters.
+Output lands in `installer_output/` — both a `HTToolkit-X.Y.Z-setup.exe`
+(Inno Setup; requires Inno Setup 6's `ISCC.exe` on PATH) and, via
+`tools/make_msi.py`, a `HTToolkit-X.Y.Z.msi` (requires WiX:
+`dotnet tool install --global wix`, then `wix eula accept wix7` once).
+See `AGENTS.md` for the full release procedure — ordering matters.
 
 ## Repository layout
 
