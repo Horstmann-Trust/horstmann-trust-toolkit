@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# PyInstaller / build output
+build/
+build_*/
+dist/
+dist_*/
+*.spec
+installer_output/
+_build*.log
+ht_version.txt
+
+# Real studbook exports — licensed data, never commit.
+# The repo ships sample_exports/demo.zims (synthetic) instead.
+*.zims
+*.ped
+!sample_exports/demo.zims
+*.sqcproj
+*.pmxproj
+
+# Local scratch / debug artifacts
+_dbg_*.png
+mw_*.png
+mx_*.png
+_mx*.png
+tree_*.png
+_tree_*.png
+_tree_*.zip
+dlg_*.png
+_help.png
+nul
+mate_report_test.html
+ht_qc.zip
+*.bak
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

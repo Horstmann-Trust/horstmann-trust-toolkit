@@ -1,0 +1,6 @@
+# Runtime — desktop apps (Qt) + shared engine
+PySide6>=6.5
+numpy>=1.24
+
+# Optional: Word .docx report export (ht_gen/docexport.py lazy-imports it)
+python-docx>=1.0
