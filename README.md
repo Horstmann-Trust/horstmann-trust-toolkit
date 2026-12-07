@@ -87,6 +87,30 @@ Output lands in `installer_output/` — both a `HTToolkit-X.Y.Z-setup.exe`
 `dotnet tool install --global wix`, then `wix eula accept wix7` once).
 See `AGENTS.md` for the full release procedure — ordering matters.
 
+## macOS installer build
+
+Locally, on a Mac (PyInstaller cannot cross-build):
+
+```bash
+pip install -r requirements-dev.txt
+python set_version.py X.Y.Z       # stamps VERSION + build_info.py
+./build_mac.sh                     # PyInstaller ×3 → .app bundles → .pkg + .dmg
+```
+
+Or via CI: the `mac build` GitHub Actions workflow builds for both
+Intel (`macos-13`) and Apple Silicon (`macos-latest`). Run it manually
+from the Actions tab for downloadable artifacts, or push a `v*` tag to
+attach the installers to a GitHub Release. Set the `APPLE_*` secrets
+listed at the top of the workflow file to get signed + notarised builds.
+
+Output: `installer_output/HTToolkit-X.Y.Z.pkg` (installs into
+`/Applications/Horstmann Trust Toolkit/`) and
+`HTToolkit-X.Y.Z.dmg` (drag-install — its `Install.command` does a
+no-admin install into `~/Applications` and clears the quarantine flag).
+Unsigned builds trip Gatekeeper: System Settings → Privacy & Security →
+"Open Anyway", or set `SIGN_APP`/`SIGN_PKG` to Developer ID identities
+when building locally; see the header of `build_mac.sh`.
+
 ## Repository layout
 
 ```

@@ -1118,6 +1118,26 @@ def test_action_plan_parsing():
        parse_report("The studbook looks fine overall.", locs) == [])
 
 
+# ---------------------------------------------------------------------------
+# Launcher sibling-app paths (cross-platform)
+# ---------------------------------------------------------------------------
+def test_launcher_paths():
+    try:
+        from ht_launch.app import _sibling_path
+    except ImportError:
+        return  # Qt-less environment — launcher module not importable
+    ok("win sibling is the .exe next to the launcher",
+       _sibling_path("root", "StudbookQC", "win32")
+       == os.path.join("root", "StudbookQC.exe"))
+    ok("mac sibling is the binary inside the .app bundle",
+       _sibling_path("root", "StudbookQC", "darwin")
+       == os.path.join("root", "StudbookQC.app", "Contents",
+                       "MacOS", "StudbookQC"))
+    ok("linux sibling is a bare binary",
+       _sibling_path("root", "StudbookQC", "linux")
+       == os.path.join("root", "StudbookQC"))
+
+
 def main():
     for fn in [v for k, v in sorted(globals().items())
                if k.startswith("test_")]:

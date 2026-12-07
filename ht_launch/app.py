@@ -13,23 +13,45 @@ from PySide6.QtWidgets import (QApplication, QFileDialog, QHBoxLayout,
 from ht_qc.app import STYLESHEET
 
 APPS = [
-    ("StudbookQC.exe", "Studbook QC",
+    ("StudbookQC", "Studbook QC",
      "Validate, clean and prepare studbook data for PMx — record-level "
      "checks, safe fixes, export diffs, format conversion, and drafted "
      "emails to holding institutions."),
-    ("PedigreeGen.exe", "Pedigree Genetics",
+    ("PedigreeGen", "Pedigree Genetics",
      "Analyse the pedigree — inbreeding and mean kinship per animal, "
      "founder contributions, %GD retained, candidate breeding pairs and "
      "gene-diversity projections."),
 ]
 
 
-def _exe_dir() -> str:
-    """Directory containing the sibling exe files."""
+def _apps_root() -> str:
+    """Directory holding the sibling apps.
+
+    Frozen Windows builds are three .exes side by side; frozen macOS
+    builds are Foo.app bundles, so climb out of Foo.app/Contents/MacOS
+    back to the folder holding the bundles.
+    """
     if getattr(sys, "frozen", False):
-        return os.path.dirname(sys.executable)
-    return os.path.join(os.path.dirname(os.path.dirname(
-        os.path.abspath(__file__))), "dist")
+        here = os.path.dirname(sys.executable)
+        if sys.platform == "darwin":
+            return os.path.abspath(os.path.join(here, "..", "..", ".."))
+        return here
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(here,
+                        "dist_mac" if sys.platform == "darwin" else "dist")
+
+
+def _sibling_path(root: str, stem: str, platform: str) -> str:
+    """Launchable sibling app path inside *root* for the platform."""
+    if platform == "darwin":
+        return os.path.join(root, stem + ".app", "Contents", "MacOS", stem)
+    if platform == "win32":
+        return os.path.join(root, stem + ".exe")
+    return os.path.join(root, stem)
+
+
+def _app_path(stem: str) -> str:
+    return _sibling_path(_apps_root(), stem, sys.platform)
 
 
 class MainWindow(QMainWindow):
@@ -59,7 +81,7 @@ class MainWindow(QMainWindow):
         lay.addSpacing(14)
 
         self.status = QLabel("")
-        for exe, name, desc in APPS:
+        for stem, name, desc in APPS:
             card = QPushButton()
             card.setCursor(Qt.PointingHandCursor)
             card.setMinimumHeight(86)
@@ -68,7 +90,7 @@ class MainWindow(QMainWindow):
                 "QPushButton { text-align: left; padding: 12px 16px; "
                 "font-weight: normal; }")
             card.clicked.connect(
-                lambda _=False, e=exe, n=name: self.launch(e, n))
+                lambda _=False, s=stem, n=name: self.launch(s, n))
             lay.addWidget(card)
             lay.addSpacing(8)
 
@@ -86,10 +108,10 @@ class MainWindow(QMainWindow):
         if path:
             self.file_edit.setText(path)
 
-    def launch(self, exe, name):
-        exe_path = os.path.join(_exe_dir(), exe)
+    def launch(self, stem, name):
+        exe_path = _app_path(stem)
         if not os.path.exists(exe_path):
-            self.status.setText(f"{exe} not found next to this launcher "
+            self.status.setText(f"{name} not found next to this launcher "
                                 f"— expected: {exe_path}")
             return
         args = [exe_path]
@@ -106,7 +128,7 @@ class MainWindow(QMainWindow):
                                 + (f" with {os.path.basename(f)}" if f
                                    else ""))
         except OSError as ex:
-            self.status.setText(f"Could not launch {exe}: {ex}")
+            self.status.setText(f"Could not launch {name}: {ex}")
 
 
 def main():

@@ -43,6 +43,19 @@ Studbook QC + pedigree-genetics tools for zoo breeding programmes
    existing style)
 3. `build_installer.bat` — three PyInstaller builds + Inno Setup →
    `installer_output/HTToolkit-X.Y.Z-setup.exe` + `dist_merged/`
+   - macOS: `./build_mac.sh` on a Mac → `installer_output/
+     HTToolkit-X.Y.Z.pkg` (installs to `/Applications/Horstmann Trust
+     Toolkit/`) + `.dmg` (bundled `Install.command` = no-admin
+     `~/Applications` install that strips the quarantine flag). Three
+     independent `.app` bundles — no `_internal` merge (bundles can't
+     share payloads cleanly). CI: `.github/workflows/build-mac.yml`
+     builds intel + silicon on tag `v*` → GitHub Release, or manually
+     → artifacts; signs + notarises when the `APPLE_*` secrets listed
+     in the workflow header are set. Locally: `SIGN_APP`/`SIGN_PKG`
+     env vars. Unsigned builds need System Settings → Privacy &
+     Security → "Open Anyway". Launcher resolves siblings per-platform
+     (`ht_launch/app.py`): `.exe` next to it on Windows,
+     `Foo.app/Contents/MacOS/Foo` three levels up on macOS.
 4. Optional MSI: `python tools/make_msi.py` — walks
    `dist_merged/HTToolkit`, emits `installer_output/ht_toolkit.wxs`,
    runs `wix build` → `HTToolkit-X.Y.Z.msi`. Needs WiX
