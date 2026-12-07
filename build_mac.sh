@@ -33,7 +33,7 @@ entry_point() {
 
 # --noupx: UPX-packed binaries trigger antivirus false positives
 for a in $APPS; do
-  python3 -m PyInstaller --noconfirm --clean --onedir --name "$a" \
+  python -m PyInstaller --noconfirm --clean --onedir --name "$a" \
     --windowed --distpath "$DIST" --noupx \
     --osx-bundle-identifier "org.horstmanntrust.$(echo "$a" | tr 'A-Z' 'a-z')" \
     "$(entry_point "$a")"
