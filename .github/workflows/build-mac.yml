@@ -103,12 +103,29 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           cat > release-notes.md <<'EOS'
-          macOS builds — pick the `-silicon` files for Apple Silicon
-          (M1/M2/M3/…), `-intel` for Intel Macs.
+          ## Windows
 
-          Unsigned builds: on first launch go to
-          System Settings → Privacy & Security → "Open Anyway",
-          or use the Install.command inside the .dmg.
+          - **setup.exe** — Inno Setup installer (recommended)
+          - **.msi** — Windows Installer package
+
+          Both install per-user — no admin required.
+
+          ## macOS
+
+          `-silicon` = Apple Silicon (M1/M2/M3/M4), `-intel` = Intel.
+
+          - **.pkg** — double-click installer → /Applications (admin)
+          - **.dmg** — drag-install; Install.command inside does a
+            no-admin ~/Applications install and clears quarantine
+
+          ## Unsigned builds — one-time launch bypass
+
+          - Windows: SmartScreen → More info → Run anyway
+          - macOS: open once → System Settings → Privacy & Security →
+            "Open Anyway" → open again (or Install.command / xattr -dr
+            com.apple.quarantine)
+
+          Docs: https://github.com/Horstmann-Trust/horstmann-trust-toolkit/wiki
           EOS
           gh release upload "$TAG" installer_output/* --clobber || \
           gh release create "$TAG" installer_output/* \
