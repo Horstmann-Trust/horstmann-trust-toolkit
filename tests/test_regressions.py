@@ -419,9 +419,31 @@ def test_anonymize_numeric_entity():
     text = "F range 0.001-0.05; localID 001 here."
     masked, _counts = an.anonymize(text, sb)
     ok("decimal not corrupted", "0.001-0.05" in masked, masked)
-    ok("real id still masked", "[LOCALID_001]" in masked)
+    ok("real id still masked", "localID 001 here" not in masked
+       and "localID [LOCALID_" in masked, masked)
     restored, n = an.restore(masked)
     ok("restore round-trips", "localID 001 here" in restored)
+
+
+def test_anonymize_map_merge_concurrent():
+    """Two live instances must not clobber each other's saved map.
+
+    The AI tab builds its anonymizer once at app start while report
+    windows load() fresh each call — a stale writer's save() would
+    otherwise erase entries it never saw (the 'placeholders not
+    restored on import' failure)."""
+    from ht_ai.anonymize import Anonymizer
+    sb1 = Studbook(animals=[A("P", location="ALPHAVILLE")])
+    sb2 = Studbook(animals=[A("Q", location="BRAVOTON")])
+    w1 = Anonymizer.load()              # window-1 snapshot
+    w2 = Anonymizer.load()              # window-2 snapshot — same base
+    m1, _ = w1.anonymize("Held at ALPHAVILLE", sb1)
+    m2, _ = w2.anonymize("Held at BRAVOTON", sb2)
+    fin = Anonymizer.load()
+    ok("first writer's entries survive the second save",
+       "ALPHAVILLE" in fin.restore(m1)[0], fin.restore(m1)[0])
+    ok("second writer's entries resolve too",
+       "BRAVOTON" in fin.restore(m2)[0], fin.restore(m2)[0])
 
 
 # ---------------------------------------------------------------------------

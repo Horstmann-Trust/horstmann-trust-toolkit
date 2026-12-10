@@ -24,7 +24,13 @@ Studbook QC + pedigree-genetics tools for zoo breeding programmes
   - `anonymize.py` — `Anonymizer` masks locations/house names/GANs/
     local IDs (NOT studbook IDs) before text goes to an external AI;
     `restore()` de-anonymizes the reply. The map persists in
-    QSettings ("HorstmannTrust/ai-shared")
+    QSettings ("HorstmannTrust/ai-shared") and is SHARED by both apps
+    and every report window — `anonymize()` merges the persisted map
+    before masking (save() is last-writer-wins; without the merge a
+    concurrent instance clobbers entries), and any import/restore path
+    must call `Anonymizer.load()` fresh, never a startup snapshot
+    (was the 'placeholders not restored' bug — ReportTab cached the
+    map at construction while report windows wrote new entries)
   - `report_tab.py` — the desktop "…-AI" tab widget
     (copy briefing → paste into AI → import reply → restore names)
   - `ollama.py` — optional local-model generation

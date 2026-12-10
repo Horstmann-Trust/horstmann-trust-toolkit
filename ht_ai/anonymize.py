@@ -79,7 +79,9 @@ class Anonymizer:
 
     # ---------- persistence ----------
     @classmethod
-    def load(cls) -> "Anonymizer":
+    def _load_data(cls) -> dict:
+        """Raw {"CAT|value": "[CAT_nnn]"} entries from the shared +
+        legacy stores."""
         data = {}
         if QSettings is not None:
             for st in (_settings(), QSettings()):   # shared, then legacy
@@ -88,7 +90,12 @@ class Anonymizer:
                     data.update(json.loads(raw) if raw else {})
                 except (ValueError, TypeError):
                     pass
-        return cls({tuple(k.split("|", 1)): v for k, v in data.items()})
+        return data
+
+    @classmethod
+    def load(cls) -> "Anonymizer":
+        return cls({tuple(k.split("|", 1)): v
+                    for k, v in cls._load_data().items()})
 
     def save(self):
         st = _settings()
@@ -152,6 +159,10 @@ class Anonymizer:
 
     # ---------- transforms ----------
     def anonymize(self, text: str, sb) -> str:
+        # Merge the persisted map first — another window or app may have
+        # added entries since this instance loaded, and save() writes
+        # the whole map (last-writer-wins would clobber them).
+        self.merge_map(self._load_data())
         ents = [(cat, v) for cat, v in self._entities(sb)
                 if len(v) >= 3]
         counts = {}

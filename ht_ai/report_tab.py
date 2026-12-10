@@ -198,6 +198,10 @@ class ReportTab(QWidget):
             with open(path, encoding="utf-8", errors="replace") as fh:
                 text = fh.read()
             source = path
+        # The briefing may have been copied from another window (or the
+        # other app) after this tab loaded its map — always restore
+        # against the persisted map, not the startup snapshot.
+        self.anonymizer = Anonymizer.load()
         restored, n = self.anonymizer.restore(text)
         self.out.setPlainText(restored)
         self._populate_actions(restored)
