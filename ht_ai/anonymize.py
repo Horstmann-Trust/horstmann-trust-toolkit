@@ -2,17 +2,21 @@
 restore them afterwards in the AI's reply.
 
 - Each distinct entity gets a stable placeholder: [INST_001],
-  [NAME_007], [LOCALID_003], [GAN_002], [OTHERID_001], [SPECIES_001],
-  [FILE_001]. The same entity always maps to the same placeholder, so a
-  series of briefings stays consistent.
+  [NAME_007], [LOCALID_003], [GAN_002], [OTHERID_001], [SBID_004],
+  [SPECIES_001], [FILE_001]. The same entity always maps to the same
+  placeholder, so a series of briefings stays consistent.
 - The mapping is persisted in QSettings so a report generated days
   later can still be de-anonymized.
-- Studbook IDs are left alone: they are required for the AI to reason
-  about records and do not identify an institution on their own.
+- Studbook IDs (and sire/dam references to real IDs) are masked as
+  SBID — the AI can still reason about records because each
+  placeholder is one consistent animal. Parentage codes (WILD, UNK,
+  MULT, GROUP, asexual codes) and IDs under 3 chars are left alone.
 """
 
 import json
 import re
+
+from ht_qc.models import classify_parent, is_pseudo_id
 
 try:
     from PySide6.QtCore import QSettings
@@ -32,6 +36,7 @@ _CAT_ALIAS = {
     "LOCALID": "LOCALID", "LOCAL": "LOCALID", "LID": "LOCALID",
     "GAN": "GAN",
     "OTHERID": "OTHERID", "OTHER": "OTHERID", "OID": "OTHERID",
+    "SBID": "SBID", "STUDBOOKID": "SBID", "SB": "SBID",
     "SPECIES": "SPECIES",
     "FILE": "FILE", "FILENAME": "FILE",
 }
@@ -46,8 +51,8 @@ def _ph_cat(token: str):
     return _CAT_ALIAS.get(token.upper())
 
 
-_CAT_TAGS = ("INST", "NAME", "LOCALID", "GAN", "OTHERID", "SPECIES",
-             "FILE")
+_CAT_TAGS = ("INST", "NAME", "LOCALID", "GAN", "OTHERID", "SBID",
+             "SPECIES", "FILE")
 
 
 def _settings():
@@ -154,6 +159,14 @@ class Anonymizer:
                 ents.add(("GAN", a.gan))
             if a.other_id:
                 ents.add(("OTHERID", a.other_id))
+            if a.id and not is_pseudo_id(a.id):
+                ents.add(("SBID", a.id))
+            for pid in (a.sire, a.dam):
+                # concrete parent references are studbook IDs too —
+                # pseudo-codes (WILD/UNK/MULT/GROUP) carry no identity
+                if pid and classify_parent(pid) == "id" \
+                        and not is_pseudo_id(pid):
+                    ents.add(("SBID", pid))
         # longest first so "ST LOUIS" masks before "LOUIS"
         return sorted(ents, key=lambda kv: -len(kv[1]))
 
@@ -177,7 +190,8 @@ class Anonymizer:
             "Identifiers were replaced with stable placeholders: "
             "[INST_nnn] = a real institution/location, [NAME_nnn] = an "
             "animal house name, [LOCALID_nnn]/[GAN_nnn]/[OTHERID_nnn] = "
-            "institutional identifiers, [SPECIES_nnn] = the species, "
+            "institutional identifiers, [SBID_nnn] = a studbook ID "
+            "(one individual animal), [SPECIES_nnn] = the species, "
             "[FILE_nnn] = a file name. Treat each placeholder as one "
             "consistent entity. Use the placeholders verbatim in your "
             "report — real names are restored afterwards. Do NOT try to "

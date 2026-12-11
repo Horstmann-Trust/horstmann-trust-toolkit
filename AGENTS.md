@@ -22,7 +22,10 @@ Studbook QC + pedigree-genetics tools for zoo breeding programmes
     `gen_briefing`, `collection_briefing`, `pair_briefing`,
     `mate_briefing`
   - `anonymize.py` — `Anonymizer` masks locations/house names/GANs/
-    local IDs (NOT studbook IDs) before text goes to an external AI;
+    local IDs/other IDs AND studbook IDs ([SBID_nnn] — covers a.id
+    plus sire/dam refs via classify_parent; pseudo-codes WILD/UNK/
+    MULT/GROUP and IDs <3 chars stay readable) before text goes to an
+    external AI;
     `restore()` de-anonymizes the reply. The map persists in
     QSettings ("HorstmannTrust/ai-shared") and is SHARED by both apps
     and every report window — `anonymize()` merges the persisted map

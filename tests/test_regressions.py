@@ -446,6 +446,31 @@ def test_anonymize_map_merge_concurrent():
        "BRAVOTON" in fin.restore(m2)[0], fin.restore(m2)[0])
 
 
+def test_anonymize_studbook_ids():
+    """Studbook IDs (and sire/dam refs to real IDs) are masked as
+    SBID; parentage codes (WILD/UNK/MULT) and pseudo-ID rows carry no
+    identity and stay readable."""
+    from ht_ai.anonymize import Anonymizer
+    sb = Studbook(animals=[
+        A("SB1001", sire="SB2001", dam="SB2002"),
+        A("SB2001"), A("SB2002"),
+        A("SB3001", sire="WILD", dam="MULT2"),
+        A("MULT2"),                       # pseudo-ID row — not masked
+    ])
+    an = Anonymizer()
+    text = ("Pair SB1001 (sire SB2001 x dam SB2002); "
+            "SB3001 is wild-caught, parents WILD/MULT2.")
+    masked, _counts = an.anonymize(text, sb)
+    ok("real ids masked",
+       "SB1001" not in masked and "SB2001" not in masked
+       and "SB2002" not in masked, masked)
+    ok("parent refs masked too", "SB3001" not in masked, masked)
+    ok("pseudo-codes left alone", "WILD/MULT2" in masked, masked)
+    restored, _n = an.restore(masked)
+    ok("round-trips", "SB1001" in restored and "SB2001" in restored
+       and "SB3001" in restored, restored)
+
+
 # ---------------------------------------------------------------------------
 # F14 — placeholder IDs and local-ID scoping
 # ---------------------------------------------------------------------------
