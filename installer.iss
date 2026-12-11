@@ -24,6 +24,9 @@ WizardStyle=modern
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+; close running copies before overwriting + relaunch them after
+CloseApplications=force
+RestartApplications=yes
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -45,4 +48,4 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; \
 
 [Run]
 Filename: "{app}\HTToolkit.exe"; Description: "Launch Horstmann Trust Toolkit"; \
-    Flags: nowait postinstall skipifsilent
+    Flags: nowait postinstall skipifsilent shellexec
