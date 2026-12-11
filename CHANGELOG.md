@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.7.3 — AI report restore fix
+
+*Fix: imported AI reports kept their anonymized placeholders.*
+A briefing copied from a report window (or from the other app)
+after the AI tab had loaded wrote new entries to the shared
+placeholder map — but the tab still held its start-up snapshot,
+so "Import AI report" restored nothing ("found placeholders but
+none are in the saved map"). Import now always restores against
+the persisted map, and anonymize() merges the shared map before
+masking, so two open windows can no longer clobber each other's
+entries.
+
+
 ## 1.7.2 — Pairing-recorded confirmation
 
 *Confirmation popup when recording a pairing.* "Record pairing"

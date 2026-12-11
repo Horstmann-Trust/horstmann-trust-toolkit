@@ -5,7 +5,7 @@
 ; three onedir builds into dist_merged\HTToolkit)
 
 #define AppName "Horstmann Trust Toolkit"
-#define AppVersion "1.7.2"
+#define AppVersion "1.7.3"
 #define AppPublisher "Horstmann Trust"
 
 [Setup]
