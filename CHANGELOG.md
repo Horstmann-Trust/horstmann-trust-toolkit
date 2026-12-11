@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.7.4 — Studbook IDs anonymized + smoother upgrades
+
+*Studbook IDs are now masked in AI briefings.* Animal IDs and
+sire/dam references to real records get stable [SBID_nnn]
+placeholders — the AI keeps a consistent per-animal token and the
+pedigree structure stays intact, but real numbers never leave your
+machine. Parentage codes (WILD, UNK, MULT, GROUP) and IDs under 3
+characters stay readable.
+
+*Installer: launch-at-end no longer fails.* Upgrading while a copy
+of the toolkit was running could leave the new exe locked, and the
+final "Launch Horstmann Trust Toolkit" step then failed with
+"Access is denied" — the install itself was fine. Setup now closes
+running copies before overwriting, reopens them afterwards, and
+launches through the shell.
+
+
 ## 1.7.3 — AI report restore fix
 
 *Fix: imported AI reports kept their anonymized placeholders.*
